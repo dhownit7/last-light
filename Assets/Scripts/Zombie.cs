@@ -1,0 +1,82 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+public class Zombie : MonoBehaviour
+{
+    public float health = 50f;
+    public float attackRange = 2f;
+    public int damage = 10;
+    public float attackCooldown = 1.5f;
+
+    private Transform target;
+    private NavMeshAgent agent;
+    private float nextAttackTime = 0f;
+
+    void Start()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        FindTarget();
+    }
+
+    void FindTarget()
+    {
+        // Attack player first, then campfire if player dead
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+            target = player.transform;
+        else
+            target = GameObject.Find("Campfire").transform;
+    }
+
+    void Update()
+    {
+        if (target == null)
+        {
+            FindTarget();
+            return;
+        }
+
+        float distance = Vector3.Distance(transform.position, target.position);
+
+        if (distance <= attackRange)
+        {
+            agent.isStopped = true;
+
+            if (Time.time >= nextAttackTime)
+            {
+                Attack();
+                nextAttackTime = Time.time + attackCooldown;
+            }
+        }
+        else
+        {
+            agent.isStopped = false;
+            agent.SetDestination(target.position);
+        }
+    }
+
+    void Attack()
+    {
+        if (target.CompareTag("Player"))
+        {
+            PlayerHealth ph = target.GetComponent<PlayerHealth>();
+            if (ph != null) ph.TakeDamage(damage);
+        }
+        else
+        {
+            CampfireHealth ch = target.GetComponent<CampfireHealth>();
+            if (ch != null) ch.TakeDamage(damage);
+        }
+    }
+
+    public void TakeDamage(float amount)
+    {
+        health -= amount;
+        if (health <= 0) Die();
+    }
+
+    void Die()
+    {
+        Destroy(gameObject);
+    }
+}

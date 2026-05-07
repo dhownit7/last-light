@@ -22,8 +22,15 @@ public class ResourceManager : MonoBehaviour
         if (type == "Wood") wood += amount;
         else if (type == "Metal") metal += amount;
         else if (type == "Ammo") ammo += amount;
+
+        // Clamp to prevent negatives displaying
+        wood = Mathf.Max(0, wood);
+        metal = Mathf.Max(0, metal);
+        ammo = Mathf.Max(0, ammo);
+
         UpdateUI();
     }
+
 
     public bool SpendResources(int woodCost, int metalCost)
     {

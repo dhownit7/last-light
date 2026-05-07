@@ -1,0 +1,130 @@
+using UnityEngine;
+using TMPro;
+using System.Collections;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager instance;
+    public GameObject buildMenu;
+    public Light directionalLight;
+
+    public enum GamePhase { Day, Build, Night }
+    public GamePhase currentPhase = GamePhase.Day;
+
+    public int currentDay = 1;
+    public float dayDuration = 120f;
+    public float buildDuration = 60f;
+    public float nightDuration = 180f;
+
+    public TextMeshProUGUI phaseText;
+    public TextMeshProUGUI timerText;
+    public TextMeshProUGUI dayText;
+
+    public GameObject player;
+    public WaveSpawner waveSpawner;
+    public ResourceSpawner resourceSpawner;
+
+    private float phaseTimer;
+
+    void Awake()
+    {
+        instance = this;
+    }
+
+    void Start()
+    {
+        StartDay();
+    }
+
+    void Update()
+    {
+        phaseTimer -= Time.deltaTime;
+        UpdateTimerUI();
+
+        if (phaseTimer <= 0)
+        {
+            NextPhase();
+        }
+    }
+
+    void StartDay()
+    {
+        currentPhase = GamePhase.Day;
+        phaseTimer = dayDuration;
+        phaseText.text = "DAY - SCAVENGE";
+        resourceSpawner.SpawnResources();
+        Cursor.lockState = CursorLockMode.Locked;
+        buildMenu.SetActive(false);
+        directionalLight.enabled = true;
+        directionalLight.intensity = 0.5f;
+    }
+
+    void StartBuild()
+    {
+        currentPhase = GamePhase.Build;
+        phaseTimer = buildDuration;
+        phaseText.text = "BUILD PHASE";
+        Cursor.lockState = CursorLockMode.None;
+        buildMenu.SetActive(true);
+        directionalLight.enabled = true;
+        directionalLight.intensity = 0.3f; // Dimmer, like dusk
+        directionalLight.color = new Color(1f, 0.7f, 0.5f); // Orange sunset
+    }
+
+    void StartNight()
+    {
+        currentPhase = GamePhase.Night;
+        phaseTimer = nightDuration;
+        phaseText.text = "NIGHT - DEFEND";
+        waveSpawner.StartWave(currentDay);
+        Cursor.lockState = CursorLockMode.Locked;
+        buildMenu.SetActive(false);
+        directionalLight.enabled = false; // Pure darkness with only campfire
+    }
+
+    void NextPhase()
+    {
+        if (currentPhase == GamePhase.Day)
+        {
+            StartBuild();
+        }
+        else if (currentPhase == GamePhase.Build)
+        {
+            StartNight();
+        }
+        else if (currentPhase == GamePhase.Night)
+        {
+            currentDay++;
+            dayText.text = "Day: " + currentDay;
+
+            if (currentDay > 7)
+            {
+                Victory();
+            }
+            else
+            {
+                StartDay();
+            }
+        }
+    }
+
+    void UpdateTimerUI()
+    {
+        int minutes = Mathf.FloorToInt(phaseTimer / 60f);
+        int seconds = Mathf.FloorToInt(phaseTimer % 60f);
+        timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+    }
+
+    void Victory()
+    {
+        Debug.Log("YOU SURVIVED 7 DAYS!");
+        // We'll add victory screen later
+    }
+
+    public void GameOver()
+    {
+        Debug.Log("GAME OVER");
+        Time.timeScale = 0f;
+        // We'll add game over screen later
+    }
+}
