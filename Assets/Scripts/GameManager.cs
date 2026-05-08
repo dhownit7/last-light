@@ -8,6 +8,10 @@ public class GameManager : MonoBehaviour
     public GameObject buildMenu;
     public Light directionalLight;
 
+    public GameObject gameOverScreen;
+    public GameObject victoryScreen;
+    public TextMeshProUGUI gameOverDaysText;
+
     public enum GamePhase { Day, Build, Night }
     public GamePhase currentPhase = GamePhase.Day;
 
@@ -115,16 +119,24 @@ public class GameManager : MonoBehaviour
         timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
     }
 
-    void Victory()
+    public void Victory()
     {
-        Debug.Log("YOU SURVIVED 7 DAYS!");
-        // We'll add victory screen later
+        Time.timeScale = 0f;
+        victoryScreen.SetActive(true);
     }
 
     public void GameOver()
     {
-        Debug.Log("GAME OVER");
         Time.timeScale = 0f;
-        // We'll add game over screen later
+        gameOverScreen.SetActive(true);
+        gameOverDaysText.text = "GAME OVER\nYou survived " + currentDay + " days";
+    }
+
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+        );
     }
 }

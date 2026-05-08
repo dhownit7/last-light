@@ -1,19 +1,22 @@
 using UnityEngine;
+using TMPro;
 
 public class CampfireHealth : MonoBehaviour
 {
     public int maxHealth = 500;
     private int currentHealth;
+    public TextMeshProUGUI campfireHealthText;
 
     void Start()
     {
         currentHealth = maxHealth;
+        UpdateUI();
     }
 
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
-        Debug.Log("Campfire HP: " + currentHealth);
+        UpdateUI();
 
         if (currentHealth <= 0)
         {
@@ -21,9 +24,14 @@ public class CampfireHealth : MonoBehaviour
         }
     }
 
+    void UpdateUI()
+    {
+        if (campfireHealthText != null)
+            campfireHealthText.text = "Fire HP: " + currentHealth;
+    }
+
     void Die()
     {
-        Debug.Log("Campfire Destroyed - Game Over!");
-        // GameManager.instance.GameOver();
+        GameManager.instance.GameOver();
     }
 }

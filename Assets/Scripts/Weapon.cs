@@ -38,5 +38,6 @@ public class Weapon : MonoBehaviour
                 zombie.TakeDamage(damage);
             }
         }
+        CameraShake.instance.Shake(0.05f, 0.05f);
     }
 }

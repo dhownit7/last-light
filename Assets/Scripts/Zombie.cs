@@ -78,5 +78,7 @@ public class Zombie : MonoBehaviour
     void Die()
     {
         Destroy(gameObject);
+        if (CameraShake.instance != null)
+            CameraShake.instance.Shake(0.1f, 0.1f);
     }
 }
