@@ -3,7 +3,12 @@ using TMPro;
 using System.Collections;
 
 public class GameManager : MonoBehaviour
+
+
 {
+    private bool gameActive = true;
+    public GamePhase currentPhase = GamePhase.Day;
+
     public static GameManager instance;
     public GameObject buildMenu;
     public Light directionalLight;
@@ -13,7 +18,6 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI gameOverDaysText;
 
     public enum GamePhase { Day, Build, Night }
-    public GamePhase currentPhase = GamePhase.Day;
 
     public int currentDay = 1;
     public float dayDuration = 120f;
@@ -42,11 +46,14 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        if (!gameActive) return;
+
         phaseTimer -= Time.deltaTime;
         UpdateTimerUI();
 
         if (phaseTimer <= 0)
         {
+            phaseTimer = 0; // Prevent it from going negative
             NextPhase();
         }
     }
@@ -88,6 +95,7 @@ public class GameManager : MonoBehaviour
 
     void NextPhase()
     {
+        if (!gameActive || phaseTimer > 0) return;
         if (currentPhase == GamePhase.Day)
         {
             StartBuild();
@@ -98,6 +106,7 @@ public class GameManager : MonoBehaviour
         }
         else if (currentPhase == GamePhase.Night)
         {
+            Debug.Log("Incrementing day from " + currentDay + " to " + (currentDay + 1));
             currentDay++;
             dayText.text = "Day: " + currentDay;
 
@@ -121,15 +130,22 @@ public class GameManager : MonoBehaviour
 
     public void Victory()
     {
+        if (!gameActive) return;
+
+        gameActive = false;
         Time.timeScale = 0f;
         victoryScreen.SetActive(true);
     }
 
     public void GameOver()
     {
+        Debug.Log("GameOver called - current day is: " + currentDay);
+        if (!gameActive) return; // Already game over, don't run again
+
+        gameActive = false;
         Time.timeScale = 0f;
         gameOverScreen.SetActive(true);
-        gameOverDaysText.text = "GAME OVER\nYou survived " + currentDay + " days";
+        gameOverDaysText.text = "GAME OVER\nDied on Day " + currentDay;
     }
 
     public void Restart()

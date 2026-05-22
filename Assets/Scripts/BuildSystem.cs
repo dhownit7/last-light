@@ -112,9 +112,29 @@ public class BuildSystem : MonoBehaviour
         Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
         foreach (Renderer r in renderers)
         {
-            Color c = r.material.color;
-            c.a = transparent ? 0.5f : 1f;
-            r.material.color = c;
+            Material mat = r.material;
+            if (transparent)
+            {
+                mat.SetFloat("_Mode", 3); // Transparent mode
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetInt("_ZWrite", 0);
+                mat.DisableKeyword("_ALPHATEST_ON");
+                mat.EnableKeyword("_ALPHABLEND_ON");
+                mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                mat.renderQueue = 3000;
+                Color c = mat.color; c.a = 0.4f; mat.color = c;
+            }
+            else
+            {
+                mat.SetFloat("_Mode", 0); // Opaque
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+                mat.SetInt("_ZWrite", 1);
+                mat.DisableKeyword("_ALPHABLEND_ON");
+                mat.renderQueue = -1;
+                Color c = mat.color; c.a = 1f; mat.color = c;
+            }
         }
     }
 }
