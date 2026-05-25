@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections;
 
 public class Zombie : MonoBehaviour
 {
@@ -20,7 +21,6 @@ public class Zombie : MonoBehaviour
 
     void FindTarget()
     {
-        // Attack player first, then campfire if player dead
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
             target = player.transform;
@@ -75,12 +75,31 @@ public class Zombie : MonoBehaviour
         if (health <= 0) Die();
     }
 
-
-
     void Die()
     {
-        Destroy(gameObject);
         if (CameraShake.instance != null)
             CameraShake.instance.Shake(0.1f, 0.1f);
+
+        StartCoroutine(DeathEffect());
+    }
+
+    IEnumerator DeathEffect()
+    {
+        float elapsed = 0f;
+        Vector3 startScale = transform.localScale;
+        Vector3 startPos = transform.position;
+
+        while (elapsed < 0.5f)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / 0.5f;
+
+            transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t);
+            transform.position = Vector3.Lerp(startPos, startPos + Vector3.down * 2f, t);
+
+            yield return null;
+        }
+
+        Destroy(gameObject);
     }
 }
